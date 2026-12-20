@@ -170,6 +170,22 @@
       padding: 3px 9px;
       border-radius: 999px;
     }
+    .topic-group {
+      margin-bottom: 14px;
+      border: 1px solid rgba(30,70,48,0.85);
+      border-radius: 12px;
+      background: rgba(8,21,14,0.55);
+      overflow: hidden;
+    }
+    .topic-group:last-child { margin-bottom: 0; }
+    .topic-group-title {
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      background: rgba(34,197,94,0.08);
+      border-bottom: 1px solid rgba(30,70,48,0.65);
+    }
     .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
     label.field { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--muted2); font-weight: 600; }
     select, input[type="text"], input[type="email"], textarea {
@@ -209,12 +225,12 @@
       grid-template-columns: 1fr auto;
       gap: 14px;
       align-items: center;
-      padding: 12px 10px;
-      border-bottom: 1px solid rgba(30,70,48,0.65);
+      padding: 11px 14px;
+      border-bottom: 1px solid rgba(30,70,48,0.55);
       transition: background .15s;
     }
     .q-row:last-child { border-bottom: 0; }
-    .q-row:hover { background: rgba(34,197,94,0.05); border-radius: 10px; }
+    .q-row:hover { background: rgba(34,197,94,0.05); }
     .q-title { font-size: 14px; color: #f0fdf4; }
     .q-num { color: var(--muted); font-weight: 700; margin-right: 6px; }
     .radios { display: flex; gap: 8px; }
@@ -280,7 +296,6 @@
 <body>
 
 <header class="hero">
-  <!-- Dekorativna velika zelena liska u pozadini -->
   <svg class="leaf-bg" viewBox="0 0 24 24" fill="#22c55e" aria-hidden="true">
     <path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8Z"/>
   </svg>
@@ -300,7 +315,7 @@
         <span class="chip">Kompanija: <b id="metaCompany">[Naziv kompanije]</b></span>
         <span class="chip">Godina: <b id="metaYear">2026</b></span>
         <span class="chip">Trajanje: 12–18 min</span>
-        <span class="chip" id="metaMode">Režim: Lokalni pregled (93 tema)</span>
+        <span class="chip" id="metaMode">Režim: Lokalni pregled</span>
       </div>
     </div>
   </div>
@@ -308,7 +323,7 @@
 
 <div class="progress-wrap">
   <div class="progress-inner">
-    <b id="progLabel">0 / 93</b>
+    <b id="progLabel">0 / 0</b>
     <div class="bar"><i id="progBar"></i></div>
     <span id="progPct">0%</span>
   </div>
@@ -348,7 +363,7 @@
       <h2>2. Uputa za ocjenjivanje</h2>
       <span class="sec-count">Skala 1–5</span>
     </div>
-    <p style="margin:0;color:#d1fae5;font-size:14px;">Ocijenite koliko je svaka tema važna za kompaniju i njene uticaje odabirom jedne kružne opcije.</p>
+    <p style="margin:0;color:#d1fae5;font-size:14px;">Ocijenite koliko je svako pod-pitanje važno za kompaniju i njene uticaje odabirom jedne kružne opcije.</p>
     <div class="legend">
       <div class="leg-item"><b>1</b>Nije važno</div>
       <div class="leg-item"><b>2</b>Malo važno</div>
@@ -358,13 +373,13 @@
     </div>
   </section>
 
-  <!-- 3–7. DINAMIČKE SEKCIJE TEMA -->
+  <!-- DINAMIČKE SEKCIJE TEMA I POD-PITANJA -->
   <div id="sectionsRoot"></div>
 
-  <!-- 8. OTVORENA PITANJA -->
+  <!-- OTVORENA PITANJA -->
   <section class="card">
     <div class="sec-head">
-      <h2>8. Otvorena pitanja</h2>
+      <h2>Otvorena pitanja</h2>
       <span class="sec-count">Opciono</span>
     </div>
     <div class="grid2" style="grid-template-columns:1fr;">
@@ -380,11 +395,11 @@
     </div>
   </section>
 
-  <!-- 9. ZAVRŠETAK -->
+  <!-- ZAVRŠETAK -->
   <section class="card">
     <div class="sec-head">
-      <h2>9. Završetak</h2>
-      <span class="sec-count" id="totalBadge">Ukupno 93 tema</span>
+      <h2>Završetak</h2>
+      <span class="sec-count" id="totalBadge">Ukupno 0 pitanja</span>
     </div>
     <p style="margin:0;color:#d1fae5;font-size:14px;">Hvala na učešću! Rezultati će biti korišteni za određivanje materijalnih tema u skladu sa GRI standardima.</p>
     <div class="actions">
@@ -399,44 +414,101 @@
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbwizCNLQq6iqsAVNi_Dp_cc6k7XPjHecrz0mgs8LbilRnx2XBGsaocfecFsphFsJvHsOg/exec';
 
+const TOPIC_SUBQUESTIONS = {
+  'GRI 302 — Energija i efikasnost': [
+    'Potrošnja energije unutar organizacije (goriva, električna energija, grijanje, hlađenje)',
+    'Potrošnja energije izvan organizacije (lanac snabdijevanja / transport)',
+    'Energetska efikasnost i smanjenje specifične potrošnje (kWh / jedinica proizvoda)',
+    'Udio obnovljivih izvora energije (solarna, hidro, biomasa, certifikati)',
+    'Planovi i ulaganja u dekarbonizaciju i energetsku tranziciju'
+  ],
+  'GRI 305 — Emisije GHG': [
+    'Direktne emisije (Scope 1 — kotlovnice, vozni park, fugitivni gasovi)',
+    'Indirektne emisije iz energije (Scope 2 — lokacijski i tržišni pristup)',
+    'Ostale indirektne emisije (Scope 3 — nabavka, transport, upotreba proizvoda)',
+    'Intenzitet emisija i ciljevi smanjenja (net-zero / SBTi / kratkoročni ciljevi)'
+  ],
+  'GRI 303 — Voda i efluenti': [
+    'Zahvaćanje vode po izvorima i područjima vodenog stresa',
+    'Potrošnja vode i mjere recirkulacije / ponovne upotrebe',
+    'Ispuštanje otpadnih voda, kvalitet efluenata i prečišćavanje'
+  ],
+  'GRI 306 — Otpad i cirkularnost': [
+    'Ukupno generisani otpad i izbjegavanje nastanka otpada',
+    'Opasni otpad — skladištenje, predaja i ovlašteno zbrinjavanje',
+    'Neopasni otpad, reciklaža, ambalaža i cirkularni tokovi'
+  ],
+  'GRI 403 — Zdravlje i sigurnost na radu': [
+    'Sistem upravljanja BZR (ISO 45001 / zakonska usklađenost)',
+    'Identifikacija opasnosti, procjena rizika i korektivne mjere',
+    'Povrede na radu, profesionalne bolesti i obuke zaposlenih',
+    'BZR za radnike koji nisu zaposleni (podizvođači, agencijski radnici)'
+  ],
+  'GRI 401/404/405 — Zapošljavanje, obuke i raznolikost': [
+    'Zapošljavanje, fluktuacija, beneficije i ravnoteža posao–privatni život',
+    'Obuke, stručno usavršavanje i evaluacija učinka zaposlenih',
+    'Raznolikost, rodna ravnopravnost, jednakost plata i nediskriminacija'
+  ],
+  'GRI 205 — Antikorupcija i etika': [
+    'Procjena rizika od korupcije u poslovanju i nabavkama',
+    'Politike, etički kodeks i obuke o borbi protiv korupcije',
+    'Mehanizmi za prijavu nepravilnosti (whistleblowing) i postupanje po prijavama'
+  ],
+  'GRI 413 — Lokalna zajednica': [
+    'Uticaj poslovanja na lokalne zajednice i infrastrukturu',
+    'Uključivanje i konsultacije sa lokalnim stanovništvom',
+    'Programi podrške, donacije i ublažavanje negativnih uticaja'
+  ]
+};
+
 const DEFAULT_SECTIONS = [
-  { id: 'eco', title: '3. Ekonomija i upravljanje', items: [
-    'Ekonomski učinak i stabilnost poslovanja','Direktna ekonomska vrijednost generisana i raspodijeljena',
-    'Finansijske implikacije klimatskih promjena','Finansijska pomoć od države','Prisustvo na tržištu (lokalno zapošljavanje)',
-    'Indirektni ekonomski uticaji','Prakse nabavke (lokalni dobavljači, odgovorna nabavka)','Antikorupcija (politike, obuke, incidenti)',
-    'Ponašanje u konkurenciji','Porezi i poreski doprinos','Transparentnost i korporativno izvještavanje',
-    'Poslovna etika i kodeks ponašanja','Sukob interesa','Upravljanje rizicima (uključujući ESG i klimatske)',
-    'Usklađenost sa zakonima i propisima','Politika lobiranja i političkog uticaja','Upravljačka struktura i odgovornost',
-    'Politika naknada uprave','Mehanizmi za prijavu nepravilnosti (whistleblowing)'
+  { id: 'eco', title: '3. Ekonomija i upravljanje', topics: [
+    { name: 'Ekonomski učinak i upravljanje', items: [
+      'Ekonomski učinak i stabilnost poslovanja','Direktna ekonomska vrijednost generisana i raspodijeljena',
+      'Finansijske implikacije klimatskih promjena','Finansijska pomoć od države','Prisustvo na tržištu (lokalno zapošljavanje)',
+      'Indirektni ekonomski uticaji','Prakse nabavke (lokalni dobavljači, odgovorna nabavka)','Antikorupcija (politike, obuke, incidenti)',
+      'Ponašanje u konkurenciji','Porezi i poreski doprinos','Transparentnost i korporativno izvještavanje',
+      'Poslovna etika i kodeks ponašanja','Sukob interesa','Upravljanje rizicima (uključujući ESG i klimatske)',
+      'Usklađenost sa zakonima i propisima','Politika lobiranja i političkog uticaja','Upravljačka struktura i odgovornost',
+      'Politika naknada uprave','Mehanizmi za prijavu nepravilnosti (whistleblowing)'
+    ]}
   ]},
-  { id: 'env', title: '4. Okoliš', items: [
-    'Potrošnja energije','Obnovljivi izvori energije','Energetska efikasnost','Emisije stakleničkih gasova – Scope 1',
-    'Emisije stakleničkih gasova – Scope 2','Emisije stakleničkih gasova – Scope 3','Intenzitet emisija GHG','Smanjenje emisija GHG',
-    'Emisije u zrak (NOx, SOx, čestice)','Potrošnja vode','Vodni stres i izvori vode','Ispuštanje otpadnih voda',
-    'Kvalitet otpadnih voda','Upravljanje otpadom (ukupno)','Opasni otpad','Neopasni otpad','Reciklaža i ponovna upotreba',
-    'Kružna ekonomija','Potrošnja materijala i sirovina','Ambalaža i pakovanje','Biodiverzitet i uticaj na prirodu',
-    'Uticaj na ekosisteme i staništa','Zagađenje tla','Buka i vibracije','Klimatske promjene – mitigacija',
-    'Klimatske promjene – adaptacija','Upravljanje hemikalijama','Životni ciklus proizvoda (LCA)','Uticaj transporta i logistike'
+  { id: 'env', title: '4. Okoliš', topics: [
+    { name: 'Energija, emisije, voda i otpad', items: [
+      'Potrošnja energije','Obnovljivi izvori energije','Energetska efikasnost','Emisije stakleničkih gasova – Scope 1',
+      'Emisije stakleničkih gasova – Scope 2','Emisije stakleničkih gasova – Scope 3','Intenzitet emisija GHG','Smanjenje emisija GHG',
+      'Emisije u zrak (NOx, SOx, čestice)','Potrošnja vode','Vodni stres i izvori vode','Ispuštanje otpadnih voda',
+      'Kvalitet otpadnih voda','Upravljanje otpadom (ukupno)','Opasni otpad','Neopasni otpad','Reciklaža i ponovna upotreba',
+      'Kružna ekonomija','Potrošnja materijala i sirovina','Ambalaža i pakovanje','Biodiverzitet i uticaj na prirodu',
+      'Uticaj na ekosisteme i staništa','Zagađenje tla','Buka i vibracije','Klimatske promjene – mitigacija',
+      'Klimatske promjene – adaptacija','Upravljanje hemikalijama','Životni ciklus proizvoda (LCA)','Uticaj transporta i logistike'
+    ]}
   ]},
-  { id: 'soc', title: '5. Društvo i zaposleni', items: [
-    'Zapošljavanje i fluktuacija','Beneficije za zaposlene','Zdravlje i sigurnost na radu (sistem)',
-    'Identifikacija opasnosti i procjena rizika','Obuka iz oblasti BZR','Povrede na radu','Profesionalne bolesti',
-    'Radnici koji nisu zaposleni (agencijski)','Obuka i razvoj zaposlenih','Evaluacija učinka i razvoj karijere',
-    'Raznolikost i jednake mogućnosti','Rodna ravnopravnost','Uključenost osoba s invaliditetom','Nediskriminacija',
-    'Sloboda udruživanja i kolektivno pregovaranje','Prisilni rad (prevencija)','Dječiji rad (prevencija)',
-    'Prava radnika u lancu nabavke','Plata i naknade (pravednost)','Balans posao–privatni život',
-    'Dobrobit i mentalno zdravlje zaposlenih','Diskriminacija i uznemiravanje','Mehanizmi za pritužbe zaposlenih'
+  { id: 'soc', title: '5. Društvo i zaposleni', topics: [
+    { name: 'Radna prava, BZR i razvoj', items: [
+      'Zapošljavanje i fluktuacija','Beneficije za zaposlene','Zdravlje i sigurnost na radu (sistem)',
+      'Identifikacija opasnosti i procjena rizika','Obuka iz oblasti BZR','Povrede na radu','Profesionalne bolesti',
+      'Radnici koji nisu zaposleni (agencijski)','Obuka i razvoj zaposlenih','Evaluacija učinka i razvoj karijere',
+      'Raznolikost i jednake mogućnosti','Rodna ravnopravnost','Uključenost osoba s invaliditetom','Nediskriminacija',
+      'Sloboda udruživanja i kolektivno pregovaranje','Prisilni rad (prevencija)','Dječiji rad (prevencija)',
+      'Prava radnika u lancu nabavke','Plata i naknade (pravednost)','Balans posao–privatni život',
+      'Dobrobit i mentalno zdravlje zaposlenih','Diskriminacija i uznemiravanje','Mehanizmi za pritužbe zaposlenih'
+    ]}
   ]},
-  { id: 'com', title: '6. Lokalna zajednica i društvo', items: [
-    'Uticaj na lokalne zajednice','Programi za lokalni razvoj','Donacije i sponzorstva','Angažman sa lokalnom zajednicom',
-    'Uticaj na lokalnu infrastrukturu','Kulturno nasljeđe','Hitne situacije i krizno upravljanje'
+  { id: 'com', title: '6. Lokalna zajednica i društvo', topics: [
+    { name: 'Uticaj na zajednicu', items: [
+      'Uticaj na lokalne zajednice','Programi za lokalni razvoj','Donacije i sponzorstva','Angažman sa lokalnom zajednicom',
+      'Uticaj na lokalnu infrastrukturu','Kulturno nasljeđe','Hitne situacije i krizno upravljanje'
+    ]}
   ]},
-  { id: 'pro', title: '7. Proizvodi, potrošači i lanac vrijednosti', items: [
-    'Zdravlje i sigurnost potrošača','Informisanje potrošača (etikete)','Marketing i oglašavanje (etičnost)',
-    'Zaštita privatnosti potrošača','Reklamacije i povlačenje proizvoda','Kvalitet proizvoda','Sigurnost hrane',
-    'Odgovoran lanac nabavke','Procjena dobavljača po društvenim kriterijima','Procjena dobavljača po okolišnim kriterijima',
-    'Ljudska prava u lancu nabavke','Transparentnost lanca nabavke','Praćenje porijekla sirovina (traceability)',
-    'Odnosi sa dobavljačima','Inovacije za održivost proizvoda'
+  { id: 'pro', title: '7. Proizvodi, potrošači i lanac vrijednosti', topics: [
+    { name: 'Proizvodi i dobavljači', items: [
+      'Zdravlje i sigurnost potrošača','Informisanje potrošača (etikete)','Marketing i oglašavanje (etičnost)',
+      'Zaštita privatnosti potrošača','Reklamacije i povlačenje proizvoda','Kvalitet proizvoda','Sigurnost hrane',
+      'Odgovoran lanac nabavke','Procjena dobavljača po društvenim kriterijima','Procjena dobavljača po okolišnim kriterijima',
+      'Ljudska prava u lancu nabavke','Transparentnost lanca nabavke','Praćenje porijekla sirovina (traceability)',
+      'Odnosi sa dobavljačima','Inovacije za održivost proizvoda'
+    ]}
   ]}
 ];
 
@@ -460,57 +532,101 @@ function showMsg(text, isErr = false) {
   el.className = 'msg ' + (isErr ? 'err' : 'ok');
 }
 
+function findDefaultSubtopics(topicName) {
+  if (TOPIC_SUBQUESTIONS[topicName]) return TOPIC_SUBQUESTIONS[topicName];
+  const lower = String(topicName || '').toLowerCase();
+  const matchedKey = Object.keys(TOPIC_SUBQUESTIONS).find(k => {
+    const code = k.split('—')[0].trim().toLowerCase();
+    return code && lower.includes(code);
+  });
+  if (matchedKey) return TOPIC_SUBQUESTIONS[matchedKey];
+  return [
+    `Značaj i učestalost uticaja (${topicName})`,
+    `Upravljanje rizicima i kontrole (${topicName})`,
+    `Transparentnost, ciljevi i izvještavanje (${topicName})`
+  ];
+}
+
 function normalizeSections(rawSections) {
   if (!Array.isArray(rawSections)) return [];
   return rawSections
     .map((sec, idx) => {
-      const list = Array.isArray(sec?.items)
+      const secId = sec?.id || `sec_${idx + 1}`;
+      const secTitle = String(sec?.title || `Sekcija ${idx + 1}`).trim();
+
+      if (Array.isArray(sec?.topics) && sec.topics.length) {
+        const topics = sec.topics.map((tp, tIdx) => {
+          const tName = String(tp?.name || tp?.title || `Tema ${tIdx + 1}`).trim();
+          const rawItems = Array.isArray(tp?.items) ? tp.items : findDefaultSubtopics(tName);
+          const items = rawItems.map(x => String(typeof x === 'string' ? x : (x?.label || x?.title || '')).trim()).filter(Boolean);
+          return { name: tName, items: items.length ? items : findDefaultSubtopics(tName) };
+        }).filter(t => t.items.length > 0);
+        return { id: secId, title: secTitle, topics };
+      }
+
+      const rawList = Array.isArray(sec?.items)
         ? sec.items
         : (Array.isArray(sec?.questions) ? sec.questions : []);
-      const cleanItems = list
-        .map(x => (typeof x === 'string' ? x : (x?.label || x?.title || x?.text || '')))
-        .map(s => String(s).trim())
-        .filter(Boolean);
-      return {
-        id: sec?.id || `sec_${idx + 1}`,
-        title: String(sec?.title || `Sekcija ${idx + 1}`).trim(),
-        items: cleanItems
-      };
+
+      const topics = rawList.map((entry, eIdx) => {
+        if (entry && typeof entry === 'object') {
+          const tName = String(entry.name || entry.title || entry.topic || `Tema ${eIdx + 1}`).trim();
+          const sub = Array.isArray(entry.items) ? entry.items : (Array.isArray(entry.questions) ? entry.questions : findDefaultSubtopics(tName));
+          return { name: tName, items: sub.map(String).map(s => s.trim()).filter(Boolean) };
+        }
+        const tName = String(entry || '').trim();
+        if (!tName) return null;
+        return { name: tName, items: findDefaultSubtopics(tName) };
+      }).filter(Boolean);
+
+      return { id: secId, title: secTitle, topics };
     })
-    .filter(sec => sec.items.length > 0);
+    .filter(sec => sec.topics.length > 0);
 }
 
 function renderSurvey() {
   const root = document.getElementById('sectionsRoot');
   let qIndex = 0;
+
   root.innerHTML = activeSections.map(sec => {
-    const rows = sec.items.map((title, idx) => {
-      const qId = `${sec.id}_${idx + 1}`;
-      qIndex++;
-      const radios = [1,2,3,4,5].map(v => `
-        <input type="radio" id="${qId}_${v}" name="${qId}" value="${v}" data-topic="${esc(title)}" data-sec="${esc(sec.title)}" />
-        <label for="${qId}_${v}">${v}</label>
-      `).join('');
+    const secTotal = sec.topics.reduce((acc, t) => acc + t.items.length, 0);
+    const groupsHtml = sec.topics.map((tp, tIdx) => {
+      const rows = tp.items.map((subTitle, idx) => {
+        const qId = `${sec.id}_${tIdx + 1}_${idx + 1}`;
+        const fullKey = `${tp.name} — ${subTitle}`;
+        qIndex++;
+        const radios = [1,2,3,4,5].map(v => `
+          <input type="radio" id="${qId}_${v}" name="${qId}" value="${v}" data-topic="${esc(tp.name)}" data-subtopic="${esc(subTitle)}" data-fullkey="${esc(fullKey)}" />
+          <label for="${qId}_${v}">${v}</label>
+        `).join('');
+        return `
+          <div class="q-row">
+            <div class="q-title"><span class="q-num">${idx + 1}.</span>${esc(subTitle)}</div>
+            <div class="radios">${radios}</div>
+          </div>
+        `;
+      }).join('');
       return `
-        <div class="q-row">
-          <div class="q-title"><span class="q-num">${idx + 1}.</span>${esc(title)}</div>
-          <div class="radios">${radios}</div>
+        <div class="topic-group">
+          <div class="topic-group-title">${esc(tp.name)} (${tp.items.length} pod-pitanja)</div>
+          ${rows}
         </div>
       `;
     }).join('');
+
     return `
       <section class="card">
         <div class="sec-head">
           <h2>${esc(sec.title)}</h2>
-          <span class="sec-count">${sec.items.length} tema</span>
+          <span class="sec-count">${sec.topics.length} tema · ${secTotal} pod-pitanja</span>
         </div>
-        ${rows}
+        ${groupsHtml}
       </section>
     `;
   }).join('');
 
   totalQuestions = qIndex;
-  document.getElementById('totalBadge').textContent = `Ukupno ${totalQuestions} tema`;
+  document.getElementById('totalBadge').textContent = `Ukupno ${totalQuestions} pod-pitanja`;
   root.querySelectorAll('input[type="radio"]').forEach(r => r.addEventListener('change', updateProgress));
   updateProgress();
 }
@@ -527,8 +643,15 @@ function updateProgress() {
 
 function collectPayload() {
   const ratings = {};
+  const detailedRatings = [];
   document.querySelectorAll('#sectionsRoot input[type="radio"]:checked').forEach(r => {
-    ratings[r.dataset.topic] = Number(r.value);
+    const num = Number(r.value);
+    ratings[r.dataset.fullkey] = num;
+    detailedRatings.push({
+      topic: r.dataset.topic,
+      subtopic: r.dataset.subtopic,
+      score: num
+    });
   });
   return {
     org_id: SURVEY_CTX.org,
@@ -537,6 +660,7 @@ function collectPayload() {
     stakeholder_category: document.getElementById('stakeholderCat').value,
     contact: document.getElementById('contactInfo').value.trim(),
     ratings,
+    detailed_ratings: detailedRatings,
     open_answers: {
       missing_topics: document.getElementById('open1').value.trim(),
       top_3_topics: document.getElementById('open2').value.trim(),
@@ -573,7 +697,7 @@ function resetSurvey() {
 async function submitSurvey() {
   const p = collectPayload();
   if (!p.stakeholder_category) { showMsg('Molimo odaberite kategoriju dionika u sekciji 1.', true); return; }
-  if (!Object.keys(p.ratings).length) { showMsg('Ocijenite barem jednu temu prije slanja.', true); return; }
+  if (!Object.keys(p.ratings).length) { showMsg('Ocijenite barem jedno pod-pitanje prije slanja.', true); return; }
 
   if (!SURVEY_CTX.key) {
     showMsg('Ovo je lokalni pregled bez ?key= tokena. Koristite „Kopiraj kompletne odgovore“ ili otvorite link dobijen iz glavne aplikacije.', true);
