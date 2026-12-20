@@ -398,7 +398,7 @@
 
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbwizCNLQq6iqsAVNi_Dp_cc6k7XPjHecrz0mgs8LbilRnx2XBGsaocfecFsphFsJvHsOg/exec';
-  
+
 const DEFAULT_SECTIONS = [
   { id: 'eco', title: '3. Ekonomija i upravljanje', items: [
     'Ekonomski učinak i stabilnost poslovanja','Direktna ekonomska vrijednost generisana i raspodijeljena',
@@ -458,6 +458,26 @@ function showMsg(text, isErr = false) {
   const el = document.getElementById('statusMsg');
   el.textContent = text;
   el.className = 'msg ' + (isErr ? 'err' : 'ok');
+}
+
+function normalizeSections(rawSections) {
+  if (!Array.isArray(rawSections)) return [];
+  return rawSections
+    .map((sec, idx) => {
+      const list = Array.isArray(sec?.items)
+        ? sec.items
+        : (Array.isArray(sec?.questions) ? sec.questions : []);
+      const cleanItems = list
+        .map(x => (typeof x === 'string' ? x : (x?.label || x?.title || x?.text || '')))
+        .map(s => String(s).trim())
+        .filter(Boolean);
+      return {
+        id: sec?.id || `sec_${idx + 1}`,
+        title: String(sec?.title || `Sekcija ${idx + 1}`).trim(),
+        items: cleanItems
+      };
+    })
+    .filter(sec => sec.items.length > 0);
 }
 
 function renderSurvey() {
@@ -591,18 +611,30 @@ async function loadPublicConfig() {
     const res = await fetch(API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'get_survey_public', org_id: SURVEY_CTX.org, period_id: SURVEY_CTX.period, key: SURVEY_CTX.key })
+      body: JSON.stringify({
+        action: 'get_survey_public',
+        org_id: SURVEY_CTX.org,
+        period_id: SURVEY_CTX.period,
+        key: SURVEY_CTX.key
+      })
     });
     const json = await res.json();
-    if (json.ok && json.config) {
-      if (json.config.company) document.getElementById('metaCompany').textContent = json.config.company;
+    if (json && json.ok && json.config) {
+      const companyName = json.config.company || json.config.company_name;
+      if (companyName) document.getElementById('metaCompany').textContent = companyName;
       if (json.config.year) document.getElementById('metaYear').textContent = json.config.year;
-      if (Array.isArray(json.config.sections) && json.config.sections.length) {
-        activeSections = json.config.sections;
+
+      const normalized = normalizeSections(json.config.sections);
+      if (normalized.length) {
+        activeSections = normalized;
+      } else {
+        showMsg('Konfiguracija ankete nema definisana pitanja — prikazane su zadane GRI teme.', true);
       }
+    } else {
+      showMsg((json && json.error) || 'Nije moguće učitati konfiguraciju ankete — prikazane su zadane GRI teme.', true);
     }
-  } catch (_) {
-    // ostaje DEFAULT_SECTIONS ako mreža ne odgovori
+  } catch (e) {
+    showMsg('Greška pri učitavanju ankete: ' + e.message, true);
   }
   renderSurvey();
 }
