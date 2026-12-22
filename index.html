@@ -382,7 +382,13 @@
           <div id="boxQty"><label>Količina</label><input id="act_qty" placeholder="npr. 500" /></div>
           <div><label>Jedinica</label><input id="act_unit" value="kWh" /></div>
           <div><label>Iznos bez PDV-a (KM, opciono)</label><input id="act_km" placeholder="provjera logike" /></div>
-          <div><label>Dokaz ID</label><select id="act_ev_select"></select></div>
+          <div>
+            <label>Dokaz ID</label>
+            <div class="row" style="margin-top:0">
+              <select id="act_ev_select" style="flex:1"></select>
+              <button type="button" onclick="openEvidenceModal('GRI 302/305', 'act_ev_select')">+ Dokaz</button>
+            </div>
+          </div>
           <div><label>Ili uploaduj račun (do 8 MB)</label><input type="file" id="act_file" accept=".pdf,.jpg,.jpeg,.png,.webp,.csv,.xlsx,.xls" /></div>
         </div>
         <div class="row">
@@ -440,7 +446,9 @@
 
       <div class="card">
         <h3>Registar dokaza (Drive)</h3>
-        <div class="row"><button class="info" onclick="openEvidenceModal('GRI 302/305', 'act_ev_select')">+ Uploaduj dokaz</button></div>
+        <div class="row no-print">
+          <button class="info" onclick="openEvidenceModal('GRI 302/305', 'act_ev_select')">+ Dodaj / uploaduj dokaz</button>
+        </div>
         <table id="tblEvidence"><thead><tr><th>ID</th><th>GRI</th><th>Naziv</th><th>Tip</th><th>Datum</th><th>Link</th></tr></thead><tbody></tbody></table>
       </div>
     </section>
@@ -1067,3 +1075,4 @@ function downloadStatementOfUse() {
 </script>
 </body>
 </html>
+
