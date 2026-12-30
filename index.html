@@ -8,17 +8,18 @@
     :root { --bg:#0f172a; --card:#fff; --border:#cbd5e1; --accent:#0284c7; --ok:#15803d; --err:#b91c1c; --muted:#64748b; }
     * { box-sizing:border-box; }
     body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:#f1f5f9; color:#0f172a; padding:20px; }
-    .wrap { max-width:780px; margin:0 auto; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; }
+    .wrap { max-width:800px; margin:0 auto; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; }
     h1 { margin:0 0 6px; font-size:22px; }
     .meta { color:var(--muted); font-size:13px; margin-bottom:14px; }
     .grid { display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); margin:12px 0 18px; }
     label.field { display:flex; flex-direction:column; gap:4px; font-size:12px; font-weight:600; color:#334155; }
     input[type="text"], input[type="email"] { padding:8px 10px; border:1px solid var(--border); border-radius:7px; font-size:13px; }
     .q { border-top:1px solid #e2e8f0; padding:14px 0; }
-    .q-title { font-weight:600; font-size:14px; }
-    .scale { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+    .q-title { font-weight:700; font-size:14px; }
+    .q-sub { color:var(--muted); font-size:12.5px; margin-top:3px; }
+    .scale { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
     .scale label { display:inline-flex; align-items:center; gap:5px; padding:6px 11px; border:1px solid var(--border); border-radius:7px; cursor:pointer; font-size:13px; background:#f8fafc; }
-    .scale input:checked + span, .scale label:has(input:checked) { border-color:var(--accent); background:#e0f2fe; font-weight:700; }
+    .scale label:has(input:checked) { border-color:var(--accent); background:#e0f2fe; font-weight:700; }
     button { margin-top:16px; background:var(--accent); color:#fff; border:0; padding:11px 18px; border-radius:8px; font-weight:700; font-size:14px; cursor:pointer; }
     button:disabled { opacity:.55; cursor:not-allowed; }
     .msg { margin-top:14px; padding:11px 14px; border-radius:8px; font-size:13px; }
@@ -55,6 +56,13 @@
       'Voda (GRI 303)',
       'Biodiverzitet (GRI 304)'
     ];
+    const SCALE_LABELS = {
+      1: '1 — Vrlo nizak',
+      2: '2 — Nizak',
+      3: '3 — Srednji',
+      4: '4 — Visok',
+      5: '5 — Vrlo visok'
+    };
 
     function parseTopics(params) {
       const b64 = params.get('t');
@@ -71,60 +79,84 @@
         const arr = raw.split('||').map(s => decodeURIComponent(s.trim())).filter(Boolean);
         if (arr.length) return arr;
       }
-      return DEFAULT_TOPICS;
+      return null;
+    }
+
+    function escapeHtml(v) {
+      return String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
     }
 
     const params = new URLSearchParams(location.search);
     const orgId = params.get('org') || '';
     const periodId = params.get('period') || 'PER-2026';
     const surveyKey = params.get('key') || '';
-    const title = params.get('title') || 'Anketa dionika (GRI 3)';
-    const topics = parseTopics(params);
+    let title = params.get('title') || params.get('company') || 'Anketa dionika (GRI 3)';
+    let topics = parseTopics(params);
 
-    document.title = title;
-    document.getElementById('srvTitle').textContent = title;
-    document.getElementById('srvMeta').textContent =
-      `Organizacija: ${orgId || '—'} | Period: ${periodId} | Ključ: ${surveyKey || '—'} | Tema: ${topics.length}`;
+    function renderSurvey() {
+      const list = (topics && topics.length) ? topics : DEFAULT_TOPICS;
+      document.title = title;
+      document.getElementById('srvTitle').textContent = title;
+      document.getElementById('srvMeta').textContent =
+        `Organizacija: ${orgId || '—'} | Period: ${periodId} | Ključ: ${surveyKey || '—'} | Pitanja: ${list.length}`;
 
-    const SCALE_LABELS = {
-      1: '1 — Vrlo nizak',
-      2: '2 — Nizak',
-      3: '3 — Srednji',
-      4: '4 — Visok',
-      5: '5 — Vrlo visok'
-    };
-
-    document.getElementById('questions').innerHTML = topics.map((topic, idx) => `
-      <div class="q">
-        <div class="q-title">${idx + 1}. ${escapeHtml(topic)}</div>
-        <div class="scale">
-          ${[1, 2, 3, 4, 5].map(v => `
-            <label>
-              <input type="radio" name="q_${idx}" value="${v}" required />
-              <span>${SCALE_LABELS[v]}</span>
-            </label>
-          `).join('')}
+      document.getElementById('questions').innerHTML = list.map((topic, idx) => `
+        <div class="q">
+          <div class="q-title">Pitanje ${idx + 1}: Koliko je tema „${escapeHtml(topic)}“ značajna za poslovanje i uticaj organizacije?</div>
+          <div class="q-sub">Ocijeni značaj i rizik od 1 (vrlo nizak) do 5 (vrlo visok).</div>
+          <div class="scale">
+            ${[1, 2, 3, 4, 5].map(v => `
+              <label>
+                <input type="radio" name="q_${idx}" value="${v}" required />
+                <span>${SCALE_LABELS[v]}</span>
+              </label>
+            `).join('')}
+          </div>
         </div>
-      </div>
-    `).join('');
-
-    function escapeHtml(v) {
-      return String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+      `).join('');
+      return list;
     }
+
+    async function hydrateFromBackendIfNeeded() {
+      if (topics && topics.length) return;
+      if (!surveyKey) return;
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'get_survey_config', survey_key: surveyKey, org_id: orgId, period_id: periodId })
+        });
+        const json = await res.json();
+        if (json && json.ok && json.config) {
+          if (json.config.company_name) title = json.config.company_name;
+          const secs = Array.isArray(json.config.sections) ? json.config.sections : [];
+          const extracted = secs.flatMap(s => s.topics || s.questions || []).filter(Boolean);
+          if (extracted.length) topics = extracted;
+        }
+      } catch (_) {}
+    }
+
+    let activeTopics = renderSurvey();
+    hydrateFromBackendIfNeeded().then(() => { activeTopics = renderSurvey(); });
 
     document.getElementById('surveyForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = document.getElementById('btnSubmit');
       const msg = document.getElementById('msg');
-      const answers = topics.map((topic, idx) => {
+      const answers = activeTopics.map((topic, idx) => {
         const checked = document.querySelector(`input[name="q_${idx}"]:checked`);
-        return { topic, score: Number(checked.value) };
+        return {
+          question: `Pitanje ${idx + 1}: Koliko je tema „${topic}“ značajna za poslovanje i uticaj organizacije?`,
+          topic,
+          score: Number(checked.value)
+        };
       });
       const payload = {
         action: 'submit_survey',
         org_id: orgId,
         period_id: periodId,
         survey_key: surveyKey,
+        company_name: title,
         respondent_role: document.getElementById('respRole').value.trim(),
         respondent_email: document.getElementById('respEmail').value.trim(),
         answers
