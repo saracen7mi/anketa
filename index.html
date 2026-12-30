@@ -3,15 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GRI 2026 — Anketa dionika (Materijalnost)</title>
+  <title>GRI 2026 — Anketa dionika (BIO / ESG)</title>
   <style>
     :root {
-      --bg: #0f172a;
+      --bg: #0f3d2e;
+      --bg-2: #166534;
+      --page: #eef7f2;
       --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #cbd5e1;
-      --accent: #0284c7;
+      --text: #0f291e;
+      --muted: #4b6b5c;
+      --border: #b7d7c6;
+      --accent: #15803d;
+      --accent-hover: #166534;
+      --soft: #f0fdf4;
       --ok: #15803d;
       --err: #b91c1c;
     }
@@ -19,16 +23,37 @@
     body {
       margin: 0;
       font-family: system-ui, -apple-system, sans-serif;
-      background: #f1f5f9;
+      background: linear-gradient(180deg, #e6f4ec 0%, var(--page) 45%, #f6fbf8 100%);
       color: var(--text);
+      min-height: 100vh;
     }
     header {
-      background: var(--bg);
+      background: linear-gradient(135deg, var(--bg) 0%, var(--bg-2) 100%);
       color: #fff;
-      padding: 18px 20px;
+      padding: 20px 22px;
+      border-bottom: 4px solid #4ade80;
     }
-    header h1 { margin: 0; font-size: 20px; }
-    header .sub { font-size: 13px; color: #cbd5e1; margin-top: 4px; }
+    .header-inner {
+      max-width: 880px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header h1 { margin: 0; font-size: 20px; letter-spacing: 0.2px; }
+    header .sub { font-size: 13px; color: #dcfce7; margin-top: 4px; }
+    .bio-badge {
+      background: rgba(220, 252, 231, 0.16);
+      border: 1px solid rgba(187, 247, 208, 0.55);
+      color: #ecfdf5;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
     main {
       max-width: 880px;
       margin: 20px auto;
@@ -39,8 +64,9 @@
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 18px;
+      box-shadow: 0 6px 20px rgba(15, 61, 46, 0.05);
     }
     .grid {
       display: grid;
@@ -53,25 +79,31 @@
       gap: 5px;
       font-size: 13px;
       font-weight: 600;
-      color: #334155;
+      color: #1e3a2f;
     }
     input, select, textarea {
       padding: 9px 11px;
       border: 1px solid var(--border);
-      border-radius: 7px;
+      border-radius: 8px;
       font-size: 14px;
       background: #fff;
+      color: var(--text);
       width: 100%;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(21, 128, 61, 0.25);
+      border-color: var(--accent);
     }
     textarea { min-height: 82px; font-family: inherit; }
     .topic-row {
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
+      border: 1px solid #cce5d7;
+      border-left: 4px solid var(--accent);
+      border-radius: 9px;
       padding: 12px 14px;
       margin-bottom: 10px;
-      background: #f8fafc;
+      background: var(--soft);
     }
-    .topic-title { font-weight: 700; font-size: 14px; margin-bottom: 8px; }
+    .topic-title { font-weight: 700; font-size: 14px; margin-bottom: 8px; color: #0f3d2e; }
     .scale {
       display: flex;
       flex-wrap: wrap;
@@ -81,32 +113,38 @@
       flex-direction: row;
       align-items: center;
       gap: 5px;
-      padding: 6px 10px;
+      padding: 6px 11px;
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: 7px;
       background: #fff;
       cursor: pointer;
-      font-weight: 500;
+      font-weight: 600;
+    }
+    .scale label:has(input:checked) {
+      background: #dcfce7;
+      border-color: var(--accent);
+      color: #14532d;
     }
     .scale input { width: auto; margin: 0; }
     button {
-      padding: 11px 18px;
+      padding: 11px 20px;
       border: 0;
-      border-radius: 8px;
+      border-radius: 9px;
       background: var(--accent);
       color: #fff;
       font-weight: 700;
       font-size: 14px;
       cursor: pointer;
     }
+    button:hover:not(:disabled) { background: var(--accent-hover); }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
     .banner {
       padding: 12px 14px;
-      border-radius: 8px;
+      border-radius: 9px;
       font-size: 14px;
       border: 1px solid transparent;
     }
-    .banner.info { background: #e0f2fe; color: #0c4a6e; border-color: #7dd3fc; }
+    .banner.info { background: #ecfdf5; color: #065f46; border-color: #6ee7b7; }
     .banner.ok { background: #dcfce7; color: #14532d; border-color: #86efac; }
     .banner.err { background: #fee2e2; color: #7f1d1d; border-color: #fca5a5; }
     .muted { color: var(--muted); font-size: 13px; }
@@ -115,8 +153,13 @@
 </head>
 <body>
   <header>
-    <h1 id="surveyTitle">GRI 2026 — Anketa dionika</h1>
-    <div class="sub" id="surveyMeta">Učitavanje konfiguracije ankete...</div>
+    <div class="header-inner">
+      <div>
+        <h1 id="surveyTitle">GRI 2026 — Anketa dionika</h1>
+        <div class="sub" id="surveyMeta">Učitavanje konfiguracije ankete...</div>
+      </div>
+      <div class="bio-badge">BIO / ESG ANKETA</div>
+    </div>
   </header>
 
   <main>
@@ -124,7 +167,7 @@
 
     <form id="surveyForm" class="hidden" onsubmit="submitSurvey(event)">
       <div class="card">
-        <h2 style="margin:0 0 12px;font-size:16px;">Podaci o ispitaniku</h2>
+        <h2 style="margin:0 0 12px;font-size:16px;color:#0f3d2e;">Podaci o ispitaniku</h2>
         <div class="grid">
           <label>
             Kategorija dionika
@@ -146,13 +189,13 @@
       </div>
 
       <div class="card" style="margin-top:14px;">
-        <h2 style="margin:0 0 6px;font-size:16px;">Ocjena značaja tema (1 = najmanje važno, 5 = ključno)</h2>
+        <h2 style="margin:0 0 6px;font-size:16px;color:#0f3d2e;">Ocjena značaja tema (1 = najmanje važno, 5 = ključno)</h2>
         <p class="muted" style="margin:0 0 14px;">Označite ocjenu za svaku temu koja je relevantna za vaše iskustvo sa organizacijom.</p>
         <div id="topicsContainer"></div>
       </div>
 
       <div class="card" style="margin-top:14px;">
-        <h2 style="margin:0 0 12px;font-size:16px;">Dodatna pitanja (opciono)</h2>
+        <h2 style="margin:0 0 12px;font-size:16px;color:#0f3d2e;">Dodatna pitanja (opciono)</h2>
         <div class="grid">
           <label>
             Koje teme nedostaju na listi?
@@ -182,12 +225,13 @@
   </main>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbzS4KXS29cHz8SqdIZmZFUcb5x0MJ2S1krbcRvMBkNCxV9pMLWFyiz45zrRyAwWOfhYLg/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxHVGCNNMFanfpRDmkNMt8eSHCDQatHdO3UJ6XzDlVIqDF1e3F8m7X4yLhDgcXA_QHtig/exec';
 
     const params = new URLSearchParams(window.location.search);
     const ORG_ID = (params.get('org') || 'ORG-1').trim();
     const PERIOD_ID = (params.get('period') || 'PER-2026').trim();
     const SURVEY_KEY = (params.get('key') || params.get('survey_key') || '').trim();
+    const LOCK_KEY = `gri_bio_survey_done_${ORG_ID}_${PERIOD_ID}_${SURVEY_KEY}`;
 
     let loadedTopics = [];
 
@@ -195,6 +239,47 @@
       const el = document.getElementById('statusBanner');
       el.className = 'banner ' + type;
       el.textContent = text;
+    }
+
+    function getDeviceFingerprint() {
+      const raw = [
+        navigator.userAgent || '',
+        navigator.language || '',
+        screen.width || '',
+        screen.height || '',
+        Intl.DateTimeFormat().resolvedOptions().timeZone || ''
+      ].join('|');
+      let hash = 0;
+      for (let i = 0; i < raw.length; i++) {
+        hash = ((hash << 5) - hash) + raw.charCodeAt(i);
+        hash |= 0;
+      }
+      return 'DEV-' + Math.abs(hash).toString(16);
+    }
+
+    function isAlreadyLocked() {
+      if (!SURVEY_KEY) return false;
+      try {
+        if (localStorage.getItem(LOCK_KEY) === '1') return true;
+        if (sessionStorage.getItem(LOCK_KEY) === '1') return true;
+        if (window.location.hash.includes('done=1')) return true;
+      } catch (_) {}
+      return false;
+    }
+
+    function lockSurveyView(responseId = '') {
+      try {
+        localStorage.setItem(LOCK_KEY, '1');
+        sessionStorage.setItem(LOCK_KEY, '1');
+        if (!window.location.hash.includes('done=1')) {
+          history.replaceState(null, '', window.location.pathname + window.location.search + '#done=1');
+        }
+      } catch (_) {}
+      document.getElementById('surveyForm').classList.add('hidden');
+      document.getElementById('doneCard').classList.remove('hidden');
+      document.getElementById('responseIdText').textContent =
+        'Anketa je zaključana za ovaj preglednik/uređaj.' + (responseId ? ` (Šifra: ${responseId})` : '');
+      setBanner('ok', 'Već ste poslali odgovore za ovu anketu. Ponovno popunjavanje nije dozvoljeno.');
     }
 
     async function apiPost(payload) {
@@ -259,6 +344,10 @@
         setBanner('err', 'Nedostaje ključ ankete (?key=...) u linku.');
         return;
       }
+      if (isAlreadyLocked()) {
+        lockSurveyView();
+        return;
+      }
       try {
         const data = await apiPost({
           action: 'get_survey_config',
@@ -290,6 +379,10 @@
 
     async function submitSurvey(ev) {
       ev.preventDefault();
+      if (isAlreadyLocked()) {
+        lockSurveyView();
+        return;
+      }
       const answers = [];
       loadedTopics.forEach((topic, idx) => {
         const checked = document.querySelector(`input[name="topic_${idx}"]:checked`);
@@ -313,6 +406,7 @@
           org_id: ORG_ID,
           period_id: PERIOD_ID,
           survey_key: SURVEY_KEY,
+          device_fingerprint: getDeviceFingerprint(),
           respondent_role: document.getElementById('respondent_role').value,
           respondent_email: document.getElementById('respondent_email').value.trim(),
           answers,
@@ -330,10 +424,7 @@
           return;
         }
 
-        document.getElementById('surveyForm').classList.add('hidden');
-        document.getElementById('doneCard').classList.remove('hidden');
-        document.getElementById('responseIdText').textContent = 'Šifra odgovora: ' + (res.response_id || 'OK');
-        setBanner('ok', 'Odgovori su uspješno poslani.');
+        lockSurveyView(res.response_id || 'OK');
       } catch (err) {
         setBanner('err', 'Slanje nije uspjelo: ' + (err.message || err));
         btn.disabled = false;
