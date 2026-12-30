@@ -3,181 +3,344 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Anketa dionika — GRI 3</title>
+  <title>GRI 2026 — Anketa dionika (Materijalnost)</title>
   <style>
-    :root { --bg:#0f172a; --card:#fff; --border:#cbd5e1; --accent:#0284c7; --ok:#15803d; --err:#b91c1c; --muted:#64748b; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:#f1f5f9; color:#0f172a; padding:20px; }
-    .wrap { max-width:800px; margin:0 auto; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:22px; }
-    h1 { margin:0 0 6px; font-size:22px; }
-    .meta { color:var(--muted); font-size:13px; margin-bottom:14px; }
-    .grid { display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); margin:12px 0 18px; }
-    label.field { display:flex; flex-direction:column; gap:4px; font-size:12px; font-weight:600; color:#334155; }
-    input[type="text"], input[type="email"] { padding:8px 10px; border:1px solid var(--border); border-radius:7px; font-size:13px; }
-    .q { border-top:1px solid #e2e8f0; padding:14px 0; }
-    .q-title { font-weight:700; font-size:14px; }
-    .q-sub { color:var(--muted); font-size:12.5px; margin-top:3px; }
-    .scale { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
-    .scale label { display:inline-flex; align-items:center; gap:5px; padding:6px 11px; border:1px solid var(--border); border-radius:7px; cursor:pointer; font-size:13px; background:#f8fafc; }
-    .scale label:has(input:checked) { border-color:var(--accent); background:#e0f2fe; font-weight:700; }
-    button { margin-top:16px; background:var(--accent); color:#fff; border:0; padding:11px 18px; border-radius:8px; font-weight:700; font-size:14px; cursor:pointer; }
-    button:disabled { opacity:.55; cursor:not-allowed; }
-    .msg { margin-top:14px; padding:11px 14px; border-radius:8px; font-size:13px; }
-    .ok { background:#dcfce7; color:#14532d; border:1px solid #86efac; }
-    .err { background:#fee2e2; color:#7f1d1d; border:1px solid #fca5a5; }
+    :root {
+      --bg: #0f172a;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --accent: #0284c7;
+      --ok: #15803d;
+      --err: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f1f5f9;
+      color: var(--text);
+    }
+    header {
+      background: var(--bg);
+      color: #fff;
+      padding: 18px 20px;
+    }
+    header h1 { margin: 0; font-size: 20px; }
+    header .sub { font-size: 13px; color: #cbd5e1; margin-top: 4px; }
+    main {
+      max-width: 880px;
+      margin: 20px auto;
+      padding: 0 16px 60px;
+      display: grid;
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+    .grid {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+    }
+    input, select, textarea {
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 14px;
+      background: #fff;
+      width: 100%;
+    }
+    textarea { min-height: 82px; font-family: inherit; }
+    .topic-row {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+    }
+    .topic-title { font-weight: 700; font-size: 14px; margin-bottom: 8px; }
+    .scale {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .scale label {
+      flex-direction: row;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .scale input { width: auto; margin: 0; }
+    button {
+      padding: 11px 18px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .banner {
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      border: 1px solid transparent;
+    }
+    .banner.info { background: #e0f2fe; color: #0c4a6e; border-color: #7dd3fc; }
+    .banner.ok { background: #dcfce7; color: #14532d; border-color: #86efac; }
+    .banner.err { background: #fee2e2; color: #7f1d1d; border-color: #fca5a5; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <h1 id="srvTitle">Anketa dionika (GRI 3)</h1>
-    <div class="meta" id="srvMeta">Učitavanje parametara...</div>
+  <header>
+    <h1 id="surveyTitle">GRI 2026 — Anketa dionika</h1>
+    <div class="sub" id="surveyMeta">Učitavanje konfiguracije ankete...</div>
+  </header>
 
-    <form id="surveyForm">
-      <div class="grid">
-        <label class="field">Uloga / grupa dionika (opciono)
-          <input id="respRole" type="text" placeholder="npr. Dobavljač, Zaposleni, Zajednica" />
-        </label>
-        <label class="field">E-mail (opciono)
-          <input id="respEmail" type="email" placeholder="opciono" />
-        </label>
+  <main>
+    <div id="statusBanner" class="banner info">Učitavam pitanja ankete...</div>
+
+    <form id="surveyForm" class="hidden" onsubmit="submitSurvey(event)">
+      <div class="card">
+        <h2 style="margin:0 0 12px;font-size:16px;">Podaci o ispitaniku</h2>
+        <div class="grid">
+          <label>
+            Kategorija dionika
+            <select id="respondent_role" required>
+              <option value="Kupac / Korisnik">Kupac / Korisnik</option>
+              <option value="Dobavljač / Partner">Dobavljač / Partner</option>
+              <option value="Zaposleni">Zaposleni</option>
+              <option value="Lokalna zajednica">Lokalna zajednica</option>
+              <option value="Institucija / Regulator">Institucija / Regulator</option>
+              <option value="Investitor / Banka">Investitor / Banka</option>
+              <option value="Drugo">Drugo</option>
+            </select>
+          </label>
+          <label>
+            E-mail ili kontakt (opciono)
+            <input id="respondent_email" type="text" placeholder="npr. ime@firma.ba" />
+          </label>
+        </div>
       </div>
-      <div id="questions"></div>
-      <button id="btnSubmit" type="submit">Pošalji odgovore</button>
+
+      <div class="card" style="margin-top:14px;">
+        <h2 style="margin:0 0 6px;font-size:16px;">Ocjena značaja tema (1 = najmanje važno, 5 = ključno)</h2>
+        <p class="muted" style="margin:0 0 14px;">Označite ocjenu za svaku temu koja je relevantna za vaše iskustvo sa organizacijom.</p>
+        <div id="topicsContainer"></div>
+      </div>
+
+      <div class="card" style="margin-top:14px;">
+        <h2 style="margin:0 0 12px;font-size:16px;">Dodatna pitanja (opciono)</h2>
+        <div class="grid">
+          <label>
+            Koje teme nedostaju na listi?
+            <textarea id="missing_topics" placeholder="Npr. upravljanje vodama, lokalno zapošljavanje..."></textarea>
+          </label>
+          <label>
+            Top 3 prioriteta po vašem mišljenju
+            <textarea id="top_3_topics" placeholder="1. ... 2. ... 3. ..."></textarea>
+          </label>
+        </div>
+        <label style="margin-top:12px;">
+          Komentari i preporuke
+          <textarea id="comments" placeholder="Dodatne napomene..."></textarea>
+        </label>
+        <div style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+          <button id="submitBtn" type="submit">Pošalji odgovore</button>
+          <span id="submitNote" class="muted"></span>
+        </div>
+      </div>
     </form>
-    <div id="msg"></div>
-  </div>
+
+    <div id="doneCard" class="card hidden">
+      <h2 style="margin:0 0 8px;color:var(--ok);">Hvala na učešću!</h2>
+      <p class="muted" style="margin:0;">Vaši odgovori su uspješno zabilježeni.</p>
+      <p class="muted" id="responseIdText" style="margin-top:6px;"></p>
+    </div>
+  </main>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbzk9albMZURA1kl2-DJWTs8IIdFeYjeFvpQnCvDXRKGo9gDDQZgOi9jRq1lxa2DwQ_5Ng/exec';
-    const DEFAULT_TOPICS = [
-      'Energija i goriva (GRI 302)',
-      'Emisije Scope 1–3 (GRI 305)',
-      'Otpad (GRI 306)',
-      'Voda (GRI 303)',
-      'Biodiverzitet (GRI 304)'
-    ];
-    const SCALE_LABELS = {
-      1: '1 — Vrlo nizak',
-      2: '2 — Nizak',
-      3: '3 — Srednji',
-      4: '4 — Visok',
-      5: '5 — Vrlo visok'
-    };
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzS4KXS29cHz8SqdIZmZFUcb5x0MJ2S1krbcRvMBkNCxV9pMLWFyiz45zrRyAwWOfhYLg/exec';
 
-    function parseTopics(params) {
-      const b64 = params.get('t');
-      if (b64) {
-        try {
-          const norm = b64.replace(/-/g, '+').replace(/_/g, '/');
-          const json = decodeURIComponent(escape(atob(norm)));
-          const arr = JSON.parse(json);
-          if (Array.isArray(arr) && arr.length) return arr.map(String);
-        } catch (_) {}
-      }
-      const raw = params.get('topics');
-      if (raw) {
-        const arr = raw.split('||').map(s => decodeURIComponent(s.trim())).filter(Boolean);
-        if (arr.length) return arr;
-      }
-      return null;
+    const params = new URLSearchParams(window.location.search);
+    const ORG_ID = (params.get('org') || 'ORG-1').trim();
+    const PERIOD_ID = (params.get('period') || 'PER-2026').trim();
+    const SURVEY_KEY = (params.get('key') || params.get('survey_key') || '').trim();
+
+    let loadedTopics = [];
+
+    function setBanner(type, text) {
+      const el = document.getElementById('statusBanner');
+      el.className = 'banner ' + type;
+      el.textContent = text;
     }
 
-    function escapeHtml(v) {
-      return String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-    }
-
-    const params = new URLSearchParams(location.search);
-    const orgId = params.get('org') || '';
-    const periodId = params.get('period') || 'PER-2026';
-    const surveyKey = params.get('key') || '';
-    let title = params.get('title') || params.get('company') || 'Anketa dionika (GRI 3)';
-    let topics = parseTopics(params);
-
-    function renderSurvey() {
-      const list = (topics && topics.length) ? topics : DEFAULT_TOPICS;
-      document.title = title;
-      document.getElementById('srvTitle').textContent = title;
-      document.getElementById('srvMeta').textContent =
-        `Organizacija: ${orgId || '—'} | Period: ${periodId} | Ključ: ${surveyKey || '—'} | Pitanja: ${list.length}`;
-
-      document.getElementById('questions').innerHTML = list.map((topic, idx) => `
-        <div class="q">
-          <div class="q-title">Pitanje ${idx + 1}: Koliko je tema „${escapeHtml(topic)}“ značajna za poslovanje i uticaj organizacije?</div>
-          <div class="q-sub">Ocijeni značaj i rizik od 1 (vrlo nizak) do 5 (vrlo visok).</div>
-          <div class="scale">
-            ${[1, 2, 3, 4, 5].map(v => `
-              <label>
-                <input type="radio" name="q_${idx}" value="${v}" required />
-                <span>${SCALE_LABELS[v]}</span>
-              </label>
-            `).join('')}
-          </div>
-        </div>
-      `).join('');
-      return list;
-    }
-
-    async function hydrateFromBackendIfNeeded() {
-      if (topics && topics.length) return;
-      if (!surveyKey) return;
-      try {
-        const res = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'get_survey_config', survey_key: surveyKey, org_id: orgId, period_id: periodId })
-        });
-        const json = await res.json();
-        if (json && json.ok && json.config) {
-          if (json.config.company_name) title = json.config.company_name;
-          const secs = Array.isArray(json.config.sections) ? json.config.sections : [];
-          const extracted = secs.flatMap(s => s.topics || s.questions || []).filter(Boolean);
-          if (extracted.length) topics = extracted;
-        }
-      } catch (_) {}
-    }
-
-    let activeTopics = renderSurvey();
-    hydrateFromBackendIfNeeded().then(() => { activeTopics = renderSurvey(); });
-
-    document.getElementById('surveyForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById('btnSubmit');
-      const msg = document.getElementById('msg');
-      const answers = activeTopics.map((topic, idx) => {
-        const checked = document.querySelector(`input[name="q_${idx}"]:checked`);
-        return {
-          question: `Pitanje ${idx + 1}: Koliko je tema „${topic}“ značajna za poslovanje i uticaj organizacije?`,
-          topic,
-          score: Number(checked.value)
-        };
+    async function apiPost(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
       });
-      const payload = {
-        action: 'submit_survey',
-        org_id: orgId,
-        period_id: periodId,
-        survey_key: surveyKey,
-        company_name: title,
-        respondent_role: document.getElementById('respRole').value.trim(),
-        respondent_email: document.getElementById('respEmail').value.trim(),
-        answers
-      };
-      btn.disabled = true;
+      const text = await res.text();
       try {
-        const res = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-        const json = await res.json();
-        if (!json.ok) throw new Error(json.error || 'Greška pri slanju ankete.');
-        msg.className = 'msg ok';
-        msg.textContent = 'Hvala! Odgovori su uspješno poslani i sačuvani.';
-      } catch (err) {
-        btn.disabled = false;
-        msg.className = 'msg err';
-        msg.textContent = 'Slanje nije uspjelo: ' + err.message;
+        return JSON.parse(text);
+      } catch (_) {
+        throw new Error('Neispravan odgovor servera: ' + text.slice(0, 200));
       }
-    });
+    }
+
+    function extractTopics(config) {
+      const topics = [];
+      const sections = Array.isArray(config && config.sections) ? config.sections : [];
+      sections.forEach(sec => {
+        if (Array.isArray(sec.topics)) {
+          sec.topics.forEach(t => { if (t) topics.push(String(t)); });
+        }
+        if (Array.isArray(sec.questions)) {
+          sec.questions.forEach(q => { if (q) topics.push(String(q)); });
+        }
+      });
+      return [...new Set(topics)];
+    }
+
+    function renderTopics(topics) {
+      loadedTopics = topics;
+      const box = document.getElementById('topicsContainer');
+      box.innerHTML = '';
+      topics.forEach((topic, idx) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'topic-row';
+        const title = document.createElement('div');
+        title.className = 'topic-title';
+        title.textContent = topic;
+        wrap.appendChild(title);
+
+        const scale = document.createElement('div');
+        scale.className = 'scale';
+        for (let v = 1; v <= 5; v++) {
+          const lbl = document.createElement('label');
+          const inp = document.createElement('input');
+          inp.type = 'radio';
+          inp.name = 'topic_' + idx;
+          inp.value = String(v);
+          lbl.appendChild(inp);
+          lbl.appendChild(document.createTextNode(String(v)));
+          scale.appendChild(lbl);
+        }
+        wrap.appendChild(scale);
+        box.appendChild(wrap);
+      });
+    }
+
+    async function loadSurvey() {
+      if (!SURVEY_KEY) {
+        setBanner('err', 'Nedostaje ključ ankete (?key=...) u linku.');
+        return;
+      }
+      try {
+        const data = await apiPost({
+          action: 'get_survey_config',
+          org_id: ORG_ID,
+          period_id: PERIOD_ID,
+          survey_key: SURVEY_KEY
+        });
+        if (!data || !data.ok || !data.config) {
+          setBanner('err', (data && data.error) || 'Anketa nije pronađena ili nije aktivna.');
+          return;
+        }
+        const cfg = data.config;
+        const company = cfg.company_name || cfg.company || ORG_ID;
+        document.getElementById('surveyTitle').textContent = `GRI ${cfg.year || 2026} — Anketa dionika (${company})`;
+        document.getElementById('surveyMeta').textContent = `Period: ${cfg.period_id || PERIOD_ID} | Ključ: ${cfg.survey_key || SURVEY_KEY}`;
+
+        const topics = extractTopics(cfg);
+        if (!topics.length) {
+          setBanner('err', 'Anketa nema definisanih tema.');
+          return;
+        }
+        renderTopics(topics);
+        document.getElementById('surveyForm').classList.remove('hidden');
+        setBanner('info', 'Ispunite anketu i kliknite „Pošalji odgovore“.');
+      } catch (err) {
+        setBanner('err', 'Greška pri učitavanju ankete: ' + (err.message || err));
+      }
+    }
+
+    async function submitSurvey(ev) {
+      ev.preventDefault();
+      const answers = [];
+      loadedTopics.forEach((topic, idx) => {
+        const checked = document.querySelector(`input[name="topic_${idx}"]:checked`);
+        if (checked) {
+          answers.push({ topic, score: Number(checked.value), question: topic });
+        }
+      });
+
+      if (!answers.length) {
+        setBanner('err', 'Molimo ocijenite barem jednu temu (1–5) prije slanja.');
+        return;
+      }
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      setBanner('info', 'Šaljem odgovore...');
+
+      try {
+        const payload = {
+          action: 'submit_survey',
+          org_id: ORG_ID,
+          period_id: PERIOD_ID,
+          survey_key: SURVEY_KEY,
+          respondent_role: document.getElementById('respondent_role').value,
+          respondent_email: document.getElementById('respondent_email').value.trim(),
+          answers,
+          open_answers: {
+            missing_topics: document.getElementById('missing_topics').value.trim(),
+            top_3_topics: document.getElementById('top_3_topics').value.trim(),
+            comments: document.getElementById('comments').value.trim()
+          }
+        };
+
+        const res = await apiPost(payload);
+        if (!res || !res.ok) {
+          setBanner('err', 'Slanje nije uspjelo: ' + ((res && res.error) || 'Nepoznata greška.'));
+          btn.disabled = false;
+          return;
+        }
+
+        document.getElementById('surveyForm').classList.add('hidden');
+        document.getElementById('doneCard').classList.remove('hidden');
+        document.getElementById('responseIdText').textContent = 'Šifra odgovora: ' + (res.response_id || 'OK');
+        setBanner('ok', 'Odgovori su uspješno poslani.');
+      } catch (err) {
+        setBanner('err', 'Slanje nije uspjelo: ' + (err.message || err));
+        btn.disabled = false;
+      }
+    }
+
+    loadSurvey();
   </script>
 </body>
 </html>
